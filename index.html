@@ -50,6 +50,16 @@ body{
     linear-gradient(90deg, rgba(143,181,115,.05) 1px, transparent 1px);
   background-size:42px 42px;
 }
+/* 环境光 —— 暖色氛围，让画面更有层次、不单调 */
+.bg-ambient{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(232,163,61,.18), transparent 52%),
+    radial-gradient(ellipse at 88% 108%, rgba(99,216,200,.13), transparent 55%),
+    radial-gradient(ellipse at 8% 104%, rgba(143,181,115,.13), transparent 50%);
+  animation:ambientPulse 9s ease-in-out infinite alternate;
+}
+@keyframes ambientPulse{from{opacity:.72;}to{opacity:1;}}
 /* 扫描线 + 暗角 */
 .bg-scan{
   position:fixed;inset:0;z-index:1;pointer-events:none;
@@ -435,6 +445,30 @@ body{
 .report-row span{color:var(--ink-dim);font-family:var(--mono);font-size:12px;letter-spacing:1px;}
 .report-row b{color:var(--amber);font-family:var(--mono);}
 
+/* ============ 视觉升级：面板角标 + 光晕 + 标题质感 ============ */
+.boot-window, .briefing-box, .wish-card, .mission-report{position:relative;}
+.boot-window::before,.briefing-box::before,.wish-card::before,.mission-report::before,
+.boot-window::after,.briefing-box::after,.wish-card::after,.mission-report::after{
+  content:"";position:absolute;width:16px;height:16px;pointer-events:none;opacity:.85;z-index:2;
+}
+.boot-window::before,.briefing-box::before,.wish-card::before,.mission-report::before{
+  top:-1px;left:-1px;border-top:2px solid var(--amber);border-left:2px solid var(--amber);
+}
+.boot-window::after,.briefing-box::after,.wish-card::after,.mission-report::after{
+  bottom:-1px;right:-1px;border-bottom:2px solid var(--amber);border-right:2px solid var(--amber);
+}
+.boot-window{box-shadow:0 0 0 1px rgba(143,181,115,.15), 0 0 46px rgba(143,181,115,.16), inset 0 0 30px rgba(0,0,0,.22);}
+.briefing-box{box-shadow:0 0 0 1px rgba(143,181,115,.14), 0 0 46px rgba(143,181,115,.15), inset 0 0 34px rgba(0,0,0,.20);}
+.wish-card{box-shadow:0 0 0 1px rgba(143,181,115,.16), 0 0 44px rgba(143,181,115,.20);}
+.mission-report{box-shadow:0 0 0 1px rgba(99,216,200,.16), 0 0 44px rgba(99,216,200,.20);}
+.celebrate-title{filter:drop-shadow(0 2px 16px rgba(232,163,61,.30));}
+.briefing-box h1{text-shadow:0 0 18px rgba(143,181,115,.35);}
+.celebrate-kicker{text-shadow:0 0 12px rgba(232,163,61,.35);}
+#btn-deploy{box-shadow:0 0 24px rgba(232,163,61,.35);}
+#btn-deploy:active{box-shadow:0 0 34px rgba(232,163,61,.55);}
+#btn-wish{box-shadow:0 0 20px rgba(99,216,200,.35);}
+#btn-fire{box-shadow:0 0 24px rgba(143,181,115,.45);}
+
 @media (max-width:380px){
   .boot-titlebar{font-size:10px;}
   #boot-text{font-size:12px;}
@@ -447,6 +481,7 @@ body{
 <body>
 
 <div class="bg-grid"></div>
+<div class="bg-ambient"></div>
 <div class="bg-scan"></div>
 <div class="bg-vignette"></div>
 
@@ -601,7 +636,17 @@ const CONFIG = {
     "岁岁常欢愉，万事皆胜意。",
     "愿你打游戏把把顺利，撤离成功。",
     "土豆自由，快乐常有。",
-    "愿你被这个世界温柔以待。"
+    "愿你被这个世界温柔以待。",
+    "愿你捡装备手气爆棚，枪枪命中。",
+    "愿你的每一天都热气腾腾。",
+    "愿你眼里有光，心里有糖。",
+    "愿所有美好都如约而至。",
+    "愿你想要的，都在赶来的路上。",
+    "愿你天天都是好日子，顿顿有好吃的。",
+    "愿你平安喜乐，万事顺遂。",
+    "愿你的快乐，像土豆一样管够。",
+    "愿你瞄准的是目标，收获的是快乐。",
+    "愿生活这场行动，你永远是赢家。"
   ],
   photos: []                    // ★ 她的照片：填图片网址或 base64，例如 ["https://xx.jpg", "data:image/jpeg;base64,...."]
 };
@@ -837,7 +882,7 @@ function shuffle(arr){
 }
 function renderWishes(){
   const ul=$('#wish-list');ul.innerHTML='';
-  const picked=[CONFIG.wishes[0], ...shuffle(CONFIG.wishes.slice(1)).slice(0,4)];  // 问候固定 + 随机抽 4 句
+  const picked=[CONFIG.wishes[0], ...shuffle(CONFIG.wishes.slice(1)).slice(0,5)];  // 问候固定 + 随机抽 5 句
   picked.forEach((w,i)=>{
     const li=document.createElement('li');li.textContent=w;
     li.style.opacity='0';li.style.transform='translateX(-10px)';
@@ -877,7 +922,7 @@ function spawnPotatoes(){
 }
 
 /* ---------- 击杀播报 ---------- */
-const KF_MSGS=['🥔 目标「土豆小姐」已锁定 ✅','🎂 生日蛋糕 · 空投成功','💛 快乐指数 +999','🍟 薯条补给 · 已送达','✨ 愿望 · 上传中','🏆 三角洲 · 年度最佳队友','🎯 命中靶心 · 满分'];
+const KF_MSGS=['🥔 目标「土豆小姐」已锁定 ✅','🎂 生日蛋糕 · 空投成功','💛 快乐指数 +999','🍟 薯条补给 · 已送达','✨ 愿望 · 上传中','🏆 三角洲 · 年度最佳队友','🎯 命中靶心 · 满分','🎁 惊喜空投 · 已落地','🛡️ 幸运护盾 · 已生效','⭐ 人气值 MAX · 破纪录','🍰 甜蜜值 · 持续上涨','🚀 快乐火箭 · 点火成功'];
 let kfTimer=null;
 function startKillfeed(){
   if(kfTimer) clearInterval(kfTimer);
@@ -895,7 +940,7 @@ function startKillfeed(){
 }
 
 /* ---------- 弹幕 ---------- */
-const DM=['土豆小姐生日快乐 🥔','土豆小姐 最美 🎂','三角洲最强女枪神','薯条自由 快乐加倍','土豆管够 🍟','今天你是主角'];
+const DM=['土豆小姐生日快乐 🥔','土豆小姐 最美 🎂','三角洲最强女枪神','薯条自由 快乐加倍','土豆管够 🍟','今天你是主角','愿你岁岁平安 🎉','全队最佳队友就是你','祝你天天开心','愿望马上实现 ✨','生日快乐呀 🎂','三角洲永远的神','土豆少女今天最闪亮','好运连连 🍀','开心每一天 💛'];
 let dmTimer=null;
 function startDanmaku(){
   if(dmTimer) clearInterval(dmTimer);
