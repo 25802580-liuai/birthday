@@ -968,7 +968,7 @@ function tickHold(){
     beep(180,.02,'square',.06);beep(90,.25,'sawtooth',.06);
     setTimeout(()=>{
       const f=$('#breach-flash');f.classList.add('go');
-      setTimeout(()=>{ f.classList.remove('go'); go('celebrate'); $('#nailong').classList.add('show'); buildCandles(); spawnPotatoes(); startKillfeed(); startDanmaku(); renderPhotos(); burst(25); if(ownWishes.length){ $('#wish-write').classList.add('show'); renderOwnWishes(); } if(nextBirthdayInfo().isToday){ $('#wish-card').classList.add('show'); $('#btn-wish').classList.add('show'); renderWishes(); burst(60); } }, 160);
+      setTimeout(()=>{ f.classList.remove('go'); go('celebrate'); $('#nailong').classList.add('show'); setTimeout(()=>$('#nailong').classList.remove('show'), 18000); buildCandles(); spawnPotatoes(); startKillfeed(); startDanmaku(); renderPhotos(); burst(25); if(ownWishes.length){ $('#wish-write').classList.add('show'); renderOwnWishes(); } if(nextBirthdayInfo().isToday){ $('#wish-card').classList.add('show'); $('#btn-wish').classList.add('show'); renderWishes(); burst(60); } }, 160);
     }, 420);
   } else {
     holdRAF = requestAnimationFrame(tickHold);
@@ -1249,8 +1249,8 @@ function renderOwnWishes(){
 
   const input=$('#ww-input');
   const cur = ownWishes.filter(w=>w.year===y).sort((a,b)=>b.ts-a.ts)[0];
-  // 只有用户没在打字时才回填，避免把正在编辑的内容冲掉
-  if(cur && document.activeElement!==input) input.value = cur.text;
+  // 用户手动改过（dirty）就不回填，避免把还没保存的草稿冲掉
+  if(input.dataset.dirty!=='1') input.value = cur ? cur.text : '';
   $('#ww-save').textContent = cur ? '更新这一年的愿望' : '保存这一年的愿望';
   updateWishCount();
 
@@ -1273,7 +1273,14 @@ function renderOwnWishes(){
     list.appendChild(d);
   });
 }
-$('#ww-input').addEventListener('input', updateWishCount);
+$('#ww-input').addEventListener('input', ()=>{
+  $('#ww-input').dataset.dirty='1';      // 标记"用户改过了"，之后不再自动回填
+  updateWishCount();
+});
+/* 手机上点输入框时，把输入框滚到屏幕中间，避免被键盘挡住 */
+$('#ww-input').addEventListener('focus', ()=>{
+  setTimeout(()=>{ try{ $('#ww-input').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} }, 350);
+});
 $('#ww-save').addEventListener('click', ()=>{
   const y = beijingToday().y;
   const text = $('#ww-input').value.trim();
@@ -1284,6 +1291,7 @@ $('#ww-save').addEventListener('click', ()=>{
   const ok = saveOwnWishes();
   beep(920,.09,'sine',.05);
   burst(22);
+  $('#ww-input').dataset.dirty='0';      // 已保存，回到"跟随存档"状态
   renderOwnWishes();
   flashWishMsg(ok ? '已保存 ✅' : '存不下，检查手机空间');
 });
