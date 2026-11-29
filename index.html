@@ -496,6 +496,51 @@ body{
 .report-row span{color:var(--ink-dim);font-family:var(--mono);font-size:12px;letter-spacing:1px;}
 .report-row b{color:var(--amber);font-family:var(--mono);}
 
+/* ---------- 我的愿望：可以自己打字、按年份存档 ---------- */
+.wish-write{
+  display:none;width:min(520px,92vw);margin-top:20px;
+  background:var(--panel);border:1px solid var(--line);
+  padding:20px 20px 16px;text-align:left;
+  box-shadow:0 0 0 1px rgba(232,163,61,.14), 0 0 38px rgba(232,163,61,.16);
+}
+.wish-write.show{display:block;animation:wwIn .5s ease-out;}
+@keyframes wwIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+.wish-write h2{font-family:var(--mono);font-size:13px;letter-spacing:3px;color:var(--amber);margin-bottom:8px;}
+.ww-sub{font-size:12px;color:var(--ink-dim);letter-spacing:1px;line-height:1.7;}
+.ww-sub span{color:var(--green-bright);font-weight:700;}
+#ww-input{
+  width:100%;min-height:86px;margin-top:12px;padding:11px 13px;resize:vertical;
+  background:#0d1308;color:var(--ink);border:1px solid var(--line);border-radius:6px;
+  font-family:var(--sans);font-size:16px;line-height:1.65;outline:none;
+  user-select:text;-webkit-user-select:text;
+}
+#ww-input:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(232,163,61,.18);}
+#ww-input::placeholder{color:#5c6b52;}
+.ww-foot{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+.ww-count{font-family:var(--mono);font-size:11px;color:var(--ink-dim);letter-spacing:1px;}
+.ww-msg{font-family:var(--mono);font-size:12px;color:var(--green-bright);letter-spacing:1px;opacity:0;transition:.3s;}
+.ww-msg.show{opacity:1;}
+#ww-save{
+  margin-left:auto;font-family:var(--mono);font-size:13px;letter-spacing:2px;font-weight:700;
+  color:#0a0e08;background:var(--amber);border:none;padding:11px 18px;cursor:pointer;
+  box-shadow:0 0 18px rgba(232,163,61,.35);transition:.2s;
+}
+#ww-save:active{transform:scale(.97);}
+.ww-list-title{
+  margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);
+  font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--ink-dim);
+}
+.ww-list{margin-top:4px;}
+.ww-item{padding:10px 0;border-bottom:1px dashed var(--line);}
+.ww-item:last-child{border-bottom:none;}
+.ww-item .y{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--amber);}
+.ww-item .t{
+  margin-top:5px;font-size:15px;line-height:1.75;color:var(--ink);
+  white-space:pre-wrap;word-break:break-word;
+}
+.ww-item.cur .y::after{content:" · 今年";color:var(--green-bright);letter-spacing:1px;}
+.ww-empty{font-size:13px;color:var(--ink-dim);padding:10px 0;letter-spacing:1px;}
+
 /* ============ 视觉升级：面板角标 + 光晕 + 标题质感 ============ */
 .boot-window, .briefing-box, .wish-card, .mission-report{position:relative;}
 .boot-window::before,.briefing-box::before,.wish-card::before,.mission-report::before,
@@ -663,6 +708,19 @@ body{
     <div class="report-row"><span>开心指数</span><b>MAX</b></div>
     <div class="report-row"><span>土豆库存</span><b>∞ 管够</b></div>
     <div class="report-row"><span>下次行动</span><b id="report-next">——</b></div>
+  </div>
+
+  <div class="wish-write" id="wish-write">
+    <h2>// 我的愿望 · MY WISH</h2>
+    <div class="ww-sub">写下今年的愿望，会一直留在这里 · <span id="ww-year">——</span></div>
+    <textarea id="ww-input" maxlength="200" placeholder="在这里写下你今年的愿望…"></textarea>
+    <div class="ww-foot">
+      <span class="ww-count" id="ww-count">0/200</span>
+      <span class="ww-msg" id="ww-msg"></span>
+      <button id="ww-save">保存这一年的愿望</button>
+    </div>
+    <div class="ww-list-title">// 这些年许过的愿</div>
+    <div class="ww-list" id="ww-list"></div>
   </div>
 
   <div class="countdown" id="countdown"></div>
@@ -899,7 +957,7 @@ function tickHold(){
     beep(180,.02,'square',.06);beep(90,.25,'sawtooth',.06);
     setTimeout(()=>{
       const f=$('#breach-flash');f.classList.add('go');
-      setTimeout(()=>{ f.classList.remove('go'); go('celebrate'); $('#nailong').classList.add('show'); buildCandles(); spawnPotatoes(); startKillfeed(); startDanmaku(); renderPhotos(); burst(25); if(nextBirthdayInfo().isToday){ $('#wish-card').classList.add('show'); $('#btn-wish').classList.add('show'); renderWishes(); burst(60); } }, 160);
+      setTimeout(()=>{ f.classList.remove('go'); go('celebrate'); $('#nailong').classList.add('show'); buildCandles(); spawnPotatoes(); startKillfeed(); startDanmaku(); renderPhotos(); burst(25); if(ownWishes.length){ $('#wish-write').classList.add('show'); renderOwnWishes(); } if(nextBirthdayInfo().isToday){ $('#wish-card').classList.add('show'); $('#btn-wish').classList.add('show'); renderWishes(); burst(60); } }, 160);
     }, 420);
   } else {
     holdRAF = requestAnimationFrame(tickHold);
@@ -1150,8 +1208,73 @@ $('#btn-wish').addEventListener('click', ()=>{
     const info=nextBirthdayInfo();
     $('#report-next').textContent = info.isToday ? '今天 🎂' : (info.days+' 天后 · '+info.dateStr);
     burst(45, innerWidth*0.3, innerHeight*0.3);
+    $('#wish-write').classList.add('show');     // 露出"写愿望"的区域
+    renderOwnWishes();
     setTimeout(()=>{ try{ $('#mission-report').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} }, 500);
   }, 950);
+});
+
+/* ---------- 我的愿望：自己写、按年存档、往后每年都能回看 ---------- */
+const WISH_KEY = 'bday_own_wishes_v1';
+let ownWishes = [];
+try { ownWishes = JSON.parse(localStorage.getItem(WISH_KEY)||'[]'); } catch(e){ ownWishes = []; }
+if(!Array.isArray(ownWishes)) ownWishes = [];
+
+function saveOwnWishes(){
+  try { localStorage.setItem(WISH_KEY, JSON.stringify(ownWishes)); return true; }
+  catch(e){ return false; }
+}
+function updateWishCount(){
+  $('#ww-count').textContent = $('#ww-input').value.length + '/200';
+}
+function flashWishMsg(txt){
+  const m=$('#ww-msg'); m.textContent=txt; m.classList.add('show');
+  clearTimeout(flashWishMsg._t);
+  flashWishMsg._t = setTimeout(()=>m.classList.remove('show'), 2200);
+}
+function renderOwnWishes(){
+  const y = beijingToday().y;
+  $('#ww-year').textContent = y + ' 年';
+
+  const input=$('#ww-input');
+  const cur = ownWishes.filter(w=>w.year===y).sort((a,b)=>b.ts-a.ts)[0];
+  // 只有用户没在打字时才回填，避免把正在编辑的内容冲掉
+  if(cur && document.activeElement!==input) input.value = cur.text;
+  $('#ww-save').textContent = cur ? '更新这一年的愿望' : '保存这一年的愿望';
+  updateWishCount();
+
+  const list=$('#ww-list');
+  list.innerHTML='';
+  const sorted = ownWishes.slice().sort((a,b)=> b.year-a.year || b.ts-a.ts);
+  if(!sorted.length){
+    const e=document.createElement('div');
+    e.className='ww-empty';
+    e.textContent='还没有记录，写下今年的第一个愿望吧。';
+    list.appendChild(e);
+    return;
+  }
+  sorted.forEach(w=>{
+    const d=document.createElement('div');
+    d.className='ww-item'+(w.year===y?' cur':'');
+    const yy=document.createElement('div'); yy.className='y'; yy.textContent=w.year+' 年';
+    const tt=document.createElement('div'); tt.className='t'; tt.textContent=w.text;  // 用 textContent，防止内容被当成代码
+    d.appendChild(yy); d.appendChild(tt);
+    list.appendChild(d);
+  });
+}
+$('#ww-input').addEventListener('input', updateWishCount);
+$('#ww-save').addEventListener('click', ()=>{
+  const y = beijingToday().y;
+  const text = $('#ww-input').value.trim();
+  if(!text){ flashWishMsg('先写点内容再保存吧'); return; }
+  const idx = ownWishes.findIndex(w=>w.year===y);
+  const rec = { year:y, text:text, ts:Date.now() };
+  if(idx>=0) ownWishes[idx]=rec; else ownWishes.push(rec);
+  const ok = saveOwnWishes();
+  beep(920,.09,'sine',.05);
+  burst(22);
+  renderOwnWishes();
+  flashWishMsg(ok ? '已保存 ✅' : '存不下，检查手机空间');
 });
 
 /* ---------- 农历换算（1900-2100） ---------- */
