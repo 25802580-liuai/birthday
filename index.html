@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0a0e08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="一份专属的生日任务简报，请查收。">
+<meta property="og:title" content="三角洲 · 生日特别行动">
+<meta property="og:description" content="一份专属的生日任务简报，请查收。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥔</text></svg>">
 <title>三角洲 · 生日特别行动</title>
 <style>
 /* ============================================================
@@ -232,7 +240,7 @@ body{
 #dark-flash.go{opacity:.96;}
 
 /* ---------------------------- 4. 庆祝 ---------------------------- */
-#screen-celebrate{padding-top:calc(44px + env(safe-area-inset-top));padding-bottom:calc(48px + env(safe-area-inset-bottom));overflow-y:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% 26%, rgba(232,163,61,.12), transparent 62%);}
+#screen-celebrate{padding-top:calc(44px + env(safe-area-inset-top));padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-y:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% 26%, rgba(232,163,61,.12), transparent 62%);}
 .celebrate-kicker{font-family:var(--mono);font-size:11px;letter-spacing:4px;color:var(--amber);margin-bottom:8px;}
 .celebrate-title{
   font-size:clamp(30px,9vw,52px);font-weight:900;letter-spacing:2px;
@@ -263,6 +271,8 @@ body{
 .cake-plate{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:184px;height:13px;background:#33452a;border-radius:50%;box-shadow:0 6px 14px rgba(0,0,0,.5);}
 .cake-candles{position:absolute;bottom:83px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:3;}
 .candle{position:relative;width:30px;height:46px;cursor:pointer;}
+/* 扩大触摸热区，手机上更容易点中火苗（左右各外扩2px，不会和邻烛重叠） */
+.candle::after{content:"";position:absolute;inset:-16px -2px -4px;}
 .candle .stick{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%);
   width:7px;height:30px;border-radius:3px;
@@ -809,26 +819,37 @@ const bootLines = [
   "[校验授权人：" + CONFIG.sender + "] .......... 通过",
   "[系统就绪]"
 ];
+let bootSkip=false, bootDone=false;
+function finishBoot(){
+  if(bootDone) return;
+  bootDone=true;
+  const el=$('#boot-text');
+  if(!el.querySelector('.caret')){
+    const c=document.createElement('span'); c.className='caret'; el.appendChild(c);
+  }
+  setTimeout(()=>$('#boot-enter').classList.add('show'), 200);
+}
 function typeBoot(){
   const el = $('#boot-text');
   let li=0, ci=0;
-  const full = bootLines.map(l=>l+(l===''?'':'\n')).join('');
   (function step(){
-    if(li>=bootLines.length){
-      const c=document.createElement('span');c.className='caret';el.appendChild(c);
-      setTimeout(()=>$('#boot-enter').classList.add('show'), 250);
+    if(bootSkip){                       // 点一下屏幕：跳过打字，直接全部显示
+      el.innerHTML='';
+      bootLines.forEach(l=>{ el.innerHTML += (l===''?'':'&gt; ')+l+'\n'; });
+      finishBoot();
       return;
     }
+    if(li>=bootLines.length){ finishBoot(); return; }
     const line = bootLines[li];
     if(ci===0 && line!==''){ el.innerHTML += '&gt; '; }
     if(ci<line.length){
       el.innerHTML += line[ci];
       ci++;
-      setTimeout(step, 14);
+      setTimeout(step, 9);
     } else {
       el.innerHTML += '\n';
       li++; ci=0;
-      setTimeout(step, 90);
+      setTimeout(step, 45);
     }
   })();
 }
@@ -839,9 +860,10 @@ $('#boot-enter').addEventListener('click', ()=>{
   startMusic();
   go('brief');
 });
-/* 点击终端也可进入（微信里方便） */
+/* 点击终端：还没打完就跳过打字，打完了就直接进入 */
 $('#screen-boot').addEventListener('click', (e)=>{
   if($('#boot-enter').classList.contains('show')) $('#boot-enter').click();
+  else bootSkip = true;
 });
 
 /* ---------- 开始行动 ---------- */
@@ -925,6 +947,7 @@ function buildCandles(){
           $('#btn-relight').classList.add('show');
           renderWishes();
           burst(30);
+          setTimeout(()=>{ try{ $('#wish-card').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} }, 500);
         }, 260);
       }
     });
@@ -1033,9 +1056,13 @@ $('#screen-celebrate').addEventListener('pointerdown', (e)=>{
 
 /* ---------- 照片墙（拍立得 + 本地保存） ---------- */
 const PHOTO_KEY = 'bday_photos_v1';
+const MAX_PHOTOS = 12;                  // 最多存 12 张，防止 localStorage 撑爆
 let photoStore = [];
 try { photoStore = JSON.parse(localStorage.getItem(PHOTO_KEY)||'[]'); } catch(e){ photoStore=[]; }
-function savePhotos(){ try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photoStore)); } catch(e){} }
+function savePhotos(){
+  try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photoStore)); return true; }
+  catch(e){ return false; }             // 存储满了会失败，交给调用方提示
+}
 
 function compressImage(file, maxW, cb){
   const reader = new FileReader();
@@ -1087,14 +1114,21 @@ function renderPhotos(){
 }
 $('#photo-input').addEventListener('change', (e)=>{
   const files = Array.prototype.slice.call(e.target.files);
-  let n = files.length;
-  files.forEach((file)=>{
+  e.target.value='';
+  const room = MAX_PHOTOS - photoStore.length;
+  if(room <= 0){ alert('照片最多存 '+MAX_PHOTOS+' 张，先删掉几张再加吧。'); return; }
+  if(files.length > room) alert('还能再加 '+room+' 张，多出的这次先没加。');
+  const use = files.slice(0, room);
+  let n = use.length;
+  use.forEach((file)=>{
     compressImage(file, 900, (dataUrl)=>{
       photoStore.push(dataUrl);
-      if(--n === 0){ savePhotos(); renderPhotos(); }
+      if(--n === 0){
+        if(!savePhotos()) alert('手机存储空间不够，照片这次能看，但下次打开可能就没了。');
+        renderPhotos();
+      }
     });
   });
-  e.target.value='';
 });
 $('#lightbox').addEventListener('click', ()=>{ $('#lightbox').classList.remove('show'); });
 
@@ -1113,6 +1147,7 @@ $('#btn-wish').addEventListener('click', ()=>{
     const info=nextBirthdayInfo();
     $('#report-next').textContent = info.isToday ? '今天 🎂' : (info.days+' 天后 · '+info.dateStr);
     burst(45, innerWidth*0.3, innerHeight*0.3);
+    setTimeout(()=>{ try{ $('#mission-report').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} }, 500);
   }, 950);
 });
 
@@ -1273,6 +1308,17 @@ addEventListener('pointermove',(e)=>{
 /* 触屏上隐藏系统光标下的准星震动感 */
 addEventListener('pointerdown',(e)=>{
   if(cur!=='boot'){ ch.style.left=e.clientX+'px';ch.style.top=e.clientY+'px'; }
+});
+
+/* ---------- 切到后台就停下来，省电省流量（回到前台再恢复） ---------- */
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){
+    clearInterval(kfTimer); clearInterval(dmTimer);
+    stopMusic();
+  } else if(cur==='celebrate'){
+    startKillfeed(); startDanmaku();
+    if(soundOn) startMusic();
+  }
 });
 
 /* ---------- 启动 ---------- */
