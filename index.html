@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="一份专属的生日任务简报，请查收。">
-<meta name="build" content="v6.3">
+<meta name="build" content="v6.4">
 <meta property="og:title" content="三角洲 · 生日特别行动">
 <meta property="og:description" content="一份专属的生日任务简报，请查收。">
 <meta property="og:type" content="website">
@@ -923,7 +923,7 @@ $('#btn-music').addEventListener('click', ()=>{
 /* ---------- 开机终端打字 ---------- */
 const bootLines = [
   "三角洲战术系统 · 生日特别行动版",
-  "DELTA FORCE // BIRTHDAY OPS  v6.3",
+  "DELTA FORCE // BIRTHDAY OPS  v6.4",
   "引擎：三角洲战术终端 · 特别行动版",
   "",
   "[初始化核心模块] ......... 完成",
@@ -1076,12 +1076,16 @@ function shuffle(arr){
 }
 function renderWishes(){
   const ul=$('#wish-list');ul.innerHTML='';
-  // 问候固定 + 随机 3 句自家祝福 + 随机 4 句影视台词（每条台词标出处）
-  const own=[CONFIG.wishes[0], ...shuffle(CONFIG.wishes.slice(1)).slice(0,3)];
-  const quo=shuffle(CONFIG.quotes||[]).slice(0,4);
-  const items=[];
-  own.forEach(w=>items.push({text:w}));
-  quo.forEach(q=>items.push({text:q.t, from:q.from}));
+  // 每次随机组合，但保证一定有 1~2 句影视台词（带出处）
+  const quoN = 1 + Math.floor(Math.random()*2);   // 台词：1 或 2 句
+  const ownN = 3 + Math.floor(Math.random()*3);   // 自家祝福：3~5 句
+  const own=[CONFIG.wishes[0], ...shuffle(CONFIG.wishes.slice(1)).slice(0,ownN)];
+  const quo=shuffle(CONFIG.quotes||[]).slice(0,quoN);
+  const all=[];
+  own.forEach(w=>all.push({text:w}));
+  quo.forEach(q=>all.push({text:q.t, from:q.from}));
+  // 问候固定在第 1 条，其余打乱顺序，台词出现的位置每次都不一样
+  const items=[all[0], ...shuffle(all.slice(1))];
 
   items.forEach((it,i)=>{
     const li=document.createElement('li');
