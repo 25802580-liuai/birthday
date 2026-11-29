@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="一份专属的生日任务简报，请查收。">
-<meta name="build" content="v6.0">
+<meta name="build" content="v6.1">
 <meta property="og:title" content="三角洲 · 生日特别行动">
 <meta property="og:description" content="一份专属的生日任务简报，请查收。">
 <meta property="og:type" content="website">
@@ -318,6 +318,13 @@ body{
   border-bottom:1px dashed var(--line);}
 .wish-card li:last-child{border-bottom:none;}
 .wish-card li::before{content:"▸";position:absolute;left:0;color:var(--green);font-family:var(--mono);}
+/* 影视台词条目：换个引号标记 + 右下角标出处 */
+.wish-card li.quote::before{content:"❝";color:var(--cyan);font-size:13px;}
+.wish-card li .wish-src{
+  display:block;margin-top:4px;
+  font-family:var(--mono);font-size:11px;letter-spacing:1px;
+  color:var(--ink-dim);text-align:right;
+}
 #btn-fire{
   margin:22px auto 0;display:block;font-family:var(--mono);font-size:16px;letter-spacing:3px;
   color:#0a0e08;background:var(--green);border:none;padding:15px 34px;cursor:pointer;font-weight:700;transition:.2s;
@@ -768,7 +775,37 @@ const CONFIG = {
     "愿你平安喜乐，万事顺遂。",
     "愿你的快乐，像土豆一样管够。",
     "愿你瞄准的是目标，收获的是快乐。",
-    "愿生活这场行动，你永远是赢家。"
+    "愿生活这场行动，你永远是赢家。",
+    "愿你今年想去的地方都能去到。",
+    "愿你少熬夜，多睡觉。",
+    "愿你身边都是好人，遇见的都是好事。",
+    "愿你想吃的时候有土豆，想玩的时候手气好。",
+    "愿你被爱，也懂得爱自己。"
+  ],
+  // 影视剧里的人生祝福/道理台词（都标了出处）
+  quotes: [
+    { t:"无论你的人生处在哪个季节，希望你的所有季节都是灿烂的。", from:"在你灿烂的季节" },
+    { t:"想让某个人快乐，并不需要资格，只要你是真心的就可以了。", from:"在你灿烂的季节" },
+    { t:"吃好睡好，好好起床、好好吃饭、好好工作、好好休息，然后好好睡，那就是美好的人生。", from:"天气好的话，我会去找你" },
+    { t:"幸福和不幸就像硬币的两面，若不曾幸福就不会变得不幸，不曾拥有就不会失去。", from:"天气好的话，我会去找你" },
+    { t:"哭一小会儿就好，自责要短暂，但要长久铭记。", from:"当你沉睡时" },
+    { t:"不要闭上双眼，不要视若无睹，不要选择逃避，去面对吧。", from:"当你沉睡时" },
+    { t:"你今天试着活下去吧，因为天气真的很好。", from:"背着善宰跑" },
+    { t:"你不必非得变得跟谁一样，你只要活出自己的样子就好。", from:"浪漫医生金师傅" },
+    { t:"放弃的瞬间会找借口，想着办得到的瞬间会找办法。", from:"浪漫医生金师傅" },
+    { t:"所谓的浪漫，就是不理世俗、不畏惧旁人眼光，坚持着自己的原则。", from:"浪漫医生金师傅" },
+    { t:"你不是孤单一人。爱过你的人、现在爱着你的人，还有往后会爱你的人，都与你同在。", from:"一半的一半" },
+    { t:"一定会变好的，世界会自己改变嘛。", from:"一半的一半" },
+    { t:"祝你有快乐又精彩，如庆典般的旅程。", from:"爱情怎么翻译？" },
+    { t:"如果温柔有天会消失，它就是世界上最可怕的东西。", from:"爱情怎么翻译？" },
+    { t:"总会出现这么一个人，他会让你觉得，成年人也可以相信童话。", from:"难哄" },
+    { t:"如果你觉得哭是小孩子的权利，那你就当一辈子的小孩。", from:"偷偷藏不住" },
+    { t:"人生啊，就像这天上的云，聚散都是有缘分的。要是有缘分，哪怕化成雨，也会落在同一片湖水里。", from:"爱你" },
+    { t:"不要觉得自己不好，也不要觉得自己没有价值。好好爱自己，好好生活才是最重要的。", from:"爱你" },
+    { t:"我喜欢太阳雨，它代表着这场雨很快就会结束，并且大概率会有彩虹出现。", from:"今天是太阳雨" },
+    { t:"就算公交车上空无一人，司机也会把车开到终点站，所以不要因为任何人的离开，而停止原本的生活。", from:"今天是太阳雨" },
+    { t:"伞可以为你挡雨，但脚下的路终归要自己走。即便是一个人也不要怕，往前走，天一定会晴。", from:"今天是太阳雨" },
+    { t:"你可以慢慢来，只要来就好，多久我都会等你。", from:"春夜" }
   ],
   photos: []                    // ★ 她的照片：填图片网址或 base64，例如 ["https://xx.jpg", "data:image/jpeg;base64,...."]
 };
@@ -882,7 +919,7 @@ $('#btn-music').addEventListener('click', ()=>{
 /* ---------- 开机终端打字 ---------- */
 const bootLines = [
   "三角洲战术系统 · 生日特别行动版",
-  "DELTA FORCE // BIRTHDAY OPS  v6.0",
+  "DELTA FORCE // BIRTHDAY OPS  v6.1",
   "引擎：三角洲战术终端 · 特别行动版",
   "",
   "[初始化核心模块] ......... 完成",
@@ -1035,11 +1072,25 @@ function shuffle(arr){
 }
 function renderWishes(){
   const ul=$('#wish-list');ul.innerHTML='';
-  const picked=[CONFIG.wishes[0], ...shuffle(CONFIG.wishes.slice(1)).slice(0,5)];  // 问候固定 + 随机抽 5 句
-  picked.forEach((w,i)=>{
-    const li=document.createElement('li');li.textContent=w;
+  // 问候固定 + 随机 3 句自家祝福 + 随机 4 句影视台词（每条台词标出处）
+  const own=[CONFIG.wishes[0], ...shuffle(CONFIG.wishes.slice(1)).slice(0,3)];
+  const quo=shuffle(CONFIG.quotes||[]).slice(0,4);
+  const items=[];
+  own.forEach(w=>items.push({text:w}));
+  quo.forEach(q=>items.push({text:q.t, from:q.from}));
+
+  items.forEach((it,i)=>{
+    const li=document.createElement('li');
+    if(it.from) li.className='quote';
+    const t=document.createElement('span'); t.textContent=it.text; li.appendChild(t);
+    if(it.from){
+      const s=document.createElement('span');
+      s.className='wish-src';
+      s.textContent='——《'+it.from+'》';
+      li.appendChild(s);
+    }
     li.style.opacity='0';li.style.transform='translateX(-10px)';
-    li.style.transition='opacity .5s '+(i*0.18)+'s, transform .5s '+(i*0.18)+'s';
+    li.style.transition='opacity .5s '+(i*0.14)+'s, transform .5s '+(i*0.14)+'s';
     ul.appendChild(li);
   });
   requestAnimationFrame(()=>{
