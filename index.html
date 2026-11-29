@@ -311,10 +311,26 @@ body{
 }
 #btn-fire:active{transform:scale(.97);}
 
+/* 生日倒计时卡片 —— 把农历换算出的真实公历日期放大提示 */
 .countdown{
-  margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--ink-dim);letter-spacing:1px;
+  width:min(520px,92vw);margin-top:22px;padding:16px 20px 14px;text-align:center;
+  background:var(--panel);border:1px solid var(--line);
+  box-shadow:0 0 0 1px rgba(232,163,61,.10), 0 0 34px rgba(232,163,61,.16);
+  font-family:var(--mono);color:var(--ink-dim);letter-spacing:1px;
 }
-.countdown b{color:var(--green-bright);font-size:14px;}
+.countdown .cd-label{font-size:11px;letter-spacing:3px;color:var(--ink-dim);}
+.countdown .cd-days{
+  font-size:42px;font-weight:800;line-height:1.15;margin:2px 0;
+  color:var(--amber);text-shadow:0 0 20px rgba(232,163,61,.45);
+}
+.countdown .cd-days span{font-size:15px;font-weight:400;color:var(--ink-dim);letter-spacing:2px;margin-left:5px;}
+.countdown .cd-date{
+  font-family:var(--sans);font-size:19px;font-weight:800;
+  color:var(--green-bright);letter-spacing:1px;
+}
+.countdown .cd-week{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--ink-dim);margin-left:8px;}
+.countdown .cd-lunar{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;letter-spacing:1px;}
+.countdown .cd-today{font-size:22px;font-weight:800;color:var(--amber);letter-spacing:2px;}
 
 /* 照片墙（拍立得风） */
 .photo-wall{width:min(520px,92vw);margin-top:24px;}
@@ -1178,21 +1194,30 @@ function nextBirthdayInfo(){
     if(Date.UTC(s.y,s.m-1,s.d)>=todayUtc){ hit={y:s.y,m:s.m,d:s.d}; break; }
   }
   if(!hit && t.year<=2099){ const s=lunarToSolar(t.year+1,lm,ld); if(s) hit={y:s.y,m:s.m,d:s.d}; }
-  if(!hit) return { isToday:false, days:null, dateStr:'农历十一月初一' };
+  if(!hit) return { isToday:false, days:null, dateStr:'每年农历十一月初一', weekStr:'' };
   const bdayUtc=Date.UTC(hit.y,hit.m-1,hit.d);
   const isToday = bdayUtc===todayUtc;
   const days = isToday ? 0 : Math.round((bdayUtc-todayUtc)/86400000);
-  return { isToday:isToday, days:days, dateStr:hit.y+'年'+hit.m+'月'+hit.d+'日' };
+  const WEEK='日一二三四五六';
+  const weekStr = '周'+WEEK[new Date(bdayUtc).getUTCDay()];
+  return { isToday:isToday, days:days, dateStr:hit.y+'年'+hit.m+'月'+hit.d+'日', weekStr:weekStr };
 }
 function renderCountdown(){
   const el=$('#countdown');
   const info=nextBirthdayInfo();
   if(info.isToday){
-    el.innerHTML='🎂 <b>TODAY IS THE DAY</b> · 今天就是你的生日（农历十一月初一）';
+    el.innerHTML =
+      '<div class="cd-today">🎂 今天就是你的生日</div>'+
+      '<div class="cd-date" style="margin-top:8px;">'+info.dateStr+'<span class="cd-week">'+info.weekStr+'</span></div>'+
+      '<div class="cd-lunar">农历十一月初一 · 北京时间</div>';
   } else if(info.days===null){
-    el.innerHTML='农历十一月初一 · 每年自动换算（北京时间）';
+    el.innerHTML = '<div class="cd-lunar">农历十一月初一 · 每年自动换算（北京时间）</div>';
   } else {
-    el.innerHTML='距下一次生日（农历十一月初一）还有 <b>'+info.days+'</b> 天 · 即 '+info.dateStr+' · 北京时间';
+    el.innerHTML =
+      '<div class="cd-label">距下一次生日还有</div>'+
+      '<div class="cd-days">'+info.days+'<span>天</span></div>'+
+      '<div class="cd-date">'+info.dateStr+'<span class="cd-week">'+info.weekStr+'</span></div>'+
+      '<div class="cd-lunar">农历十一月初一 · 按农历每年自动换算 · 北京时间</div>';
   }
 }
 
@@ -1254,6 +1279,7 @@ addEventListener('pointerdown',(e)=>{
 updateSoundBtn();
 typeBoot();
 renderCountdown();
+setInterval(renderCountdown, 60000);   // 每分钟刷新一次，跨过零点也能自动更新天数
 </script>
 </body>
 </html>
